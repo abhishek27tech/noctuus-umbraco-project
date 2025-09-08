@@ -1,0 +1,49 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Shop>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@using Umbraco.Extensions; // Required for .Children<T>()
+@using System.Linq;       // Required for .Any()
+
+@{
+    Layout = "Shared/_Layout.cshtml";
+
+    // Get all child nodes of the type "Product". This is the modern, strongly-typed way.
+    var products = Model.Children<Product>();
+}
+
+<main class="shop-page">
+    @* --- Shop Page Header --- *@
+    <header class="shop-header">
+        <h1>@Model.Name</h1>
+
+        @* Check if the Page Intro has content before rendering it *@
+        @if (Model.PageIntro != null && !string.IsNullOrWhiteSpace(Model.PageIntro.ToString()))
+        {
+            <div class="shop-intro">
+                @Model.PageIntro
+            </div>
+        }
+    </header>
+    
+    @* --- Product Grid Section --- *@
+    <section class="shop-products">
+        @* Check if there are any products to display *@
+        @if (products != null && products.Any())
+        {
+            <div class="product-grid">
+                @foreach (var product in products)
+                {
+                    @* Render the reusable product card for each product *@
+                    @await Html.PartialAsync("Partials/_ProductCard", product)
+                }
+            </div>
+        }
+        else
+        {
+            @* Show a message if there are no products *@
+            <div class="no-products-message">
+                <p>There are currently no products in this collection. Please check back later.</p>
+            </div>
+        }
+    </section>
+</main>

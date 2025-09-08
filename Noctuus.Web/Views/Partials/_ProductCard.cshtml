@@ -1,0 +1,33 @@
+@using Umbraco.Cms.Web.Common.PublishedModels;
+@model Product // The model for this partial is a single Product
+
+@{
+    // A quick check to ensure we have a valid product model
+    if (Model == null) { return; }
+}
+
+<div class="product-card">
+    <a href="@Model.Url()" class="product-card-link">
+        <div class="product-card-image">
+            @if (Model.HeroImage != null)
+            {
+                <img src="@Model.HeroImage.Url()?width=400&height=500&mode=crop" alt="@Model.ProductName" />
+            }
+            else
+            {
+                @* Placeholder for when no image is available *@
+                <div class="image-placeholder">No Image Available</div>
+            }
+        </div>
+        <div class="product-card-info">
+            <h4 class="product-card-name">@Model.ProductName</h4>
+            
+            @if (!string.IsNullOrWhiteSpace(Model.Tagline))
+            {
+                <p class="product-card-tagline">@Model.Tagline</p>
+            }
+
+            <span class="product-card-price">₹@Model.Price.ToString("N0")</span>
+        </div>
+    </a>
+</div>

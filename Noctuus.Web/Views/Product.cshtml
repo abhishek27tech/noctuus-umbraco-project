@@ -1,0 +1,145 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Product>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@using Umbraco.Extensions; // FIX: Added for .ChildrenOfType<T>() and other helpers
+@using System.Linq; // FIX: Added for .Any() and .OfType<T>()
+
+@{
+    Layout = "Shared/_Layout.cshtml";
+
+    // --- Variable Setup ---
+
+    // FIX: Correct way to get the SiteSettings node by finding the Home page first.
+    var homePage = Model.Root().Children<Home>().FirstOrDefault();
+    var siteSettings = homePage?.Children<SiteSettings>().FirstOrDefault();
+
+    // FIX: Using .Value<T>() for safety in case the strongly-typed model isn't generated yet.
+    var whatsappNumber = Model.Value<string>("whatsappNumber");
+    if (string.IsNullOrWhiteSpace(whatsappNumber))
+    {
+        whatsappNumber = siteSettings?.Value<string>("primaryWhatsappNumber");
+    }
+
+    // Create the pre-filled WhatsApp message link
+    var waText = System.Net.WebUtility.UrlEncode($"Hi, I'm interested in the {Model.ProductName} (Price: ₹{Model.Price:N0})");
+    var waLink = $"https://wa.me/{whatsappNumber}?text={waText}";
+    
+    // FIX: Safely get the related products collection.
+    var relatedProducts = Model.Value<IEnumerable<IPublishedContent>>("relatedProducts") ?? Enumerable.Empty<IPublishedContent>();
+}
+
+@* --- Main Product Section --- *@
+<article class="product-detail">
+    <div class="product-grid">
+        @* --- Media Column (Left) --- *@
+        <div class="product-media">
+            @if (Model.HeroImage != null)
+            {
+                <div class="product-hero-image">
+                    <img src="@Model.HeroImage.Url()" alt="Hero image for @Model.ProductName" />
+                </div>
+            }
+
+            @if (Model.Gallery != null && Model.Gallery.Any())
+            {
+                <div class="product-gallery">
+                    @foreach (var image in Model.Gallery)
+                    {
+                        <a href="@image.Url()" target="_blank">
+                            <img src="@image.Url()?width=150&height=150&mode=crop" alt="Gallery image for @Model.ProductName" />
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        @* --- Info Column (Right) --- *@
+        <div class="product-info">
+            <h1 class="product-name">@Model.ProductName</h1>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Tagline))
+            {
+                <h2 class="product-tagline">@Model.Tagline</h2>
+            }
+
+            <div class="product-price">
+                ₹@Model.Price.ToString("N0")
+            </div>
+
+            <a class="whatsapp-btn" href="@waLink" target="_blank" rel="noopener">
+                ⚡ Secure Yours on WhatsApp
+            </a>
+
+            @* FIX: The correct way to check if a Rich Text Editor has content. *@
+            @if (Model.Description != null && !string.IsNullOrWhiteSpace(Model.Description.ToString()))
+            {
+                <div class="product-description">
+                    @Model.Description
+                </div>
+            }
+        </div>
+    </div>
+
+    @* --- Key Features Section --- *@
+    @if (Model.KeyFeatures != null && Model.KeyFeatures.Any())
+    {
+        <section class="product-features">
+            <h3>Key Features</h3>
+            <ul>
+                @foreach (var feature in Model.KeyFeatures)
+                {
+                    @* FIX: You must access the block's content via .Content and then get the value. *@
+                    var featureContent = (KeyFeature)feature.Content;
+                    <li>@featureContent.FeatureTitle</li>
+                }
+            </ul>
+        </section>
+    }
+
+    @* --- Size & Fit Section --- *@
+    @if (Model.SizeAndFit != null && !string.IsNullOrWhiteSpace(Model.SizeAndFit.ToString()))
+    {
+        <section class="product-sizing">
+            <h3>Size & Fit</h3>
+            @Model.SizeAndFit
+        </section>
+    }
+
+    @* --- Extended Story Section --- *@
+    @if (Model.ExtendedStory != null && !string.IsNullOrWhiteSpace(Model.ExtendedStory.ToString()))
+    {
+        <section class="product-story">
+            <h3>The Story</h3>
+            @Model.ExtendedStory
+        </section>
+    }
+</article>
+
+@* --- Related Products Section --- *@
+@if (relatedProducts.Any())
+{
+    <section class="related-products">
+        <div class="container">
+            <h2>You Might Also Like</h2>
+            <div class="product-grid-related">
+                @foreach (var relatedProduct in relatedProducts.OfType<Product>())
+                {
+                    <div class="product-card">
+                        <a href="@relatedProduct.Url()" class="product-card-link">
+                            @if (relatedProduct.HeroImage != null)
+                            {
+                                <div class="product-card-image">
+                                    <img src="@relatedProduct.HeroImage.Url()?width=400&height=400&mode=crop" alt="@relatedProduct.ProductName" />
+                                </div>
+                            }
+                            <div class="product-card-info">
+                                <h4 class="product-card-name">@relatedProduct.ProductName</h4>
+                                <span class="product-card-price">₹@relatedProduct.Price.ToString("N0")</span>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

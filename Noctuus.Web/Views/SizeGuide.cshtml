@@ -1,0 +1,23 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.SizeGuide>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+
+@{
+    Layout = "Shared/_Layout.cshtml";
+    var image = Model.Value<IPublishedContent>("infographic");
+}
+
+<section class="size-guide">
+    <h1>Size Guide</h1>
+
+    <div class="guide-table">
+        @Html.Raw(Model.Value("guideTable"))
+    </div>
+
+    @if (image != null)
+    {
+        <div class="guide-image">
+            <img src="@image.Url()" alt="Size Guide" />
+        </div>
+    }
+</section>

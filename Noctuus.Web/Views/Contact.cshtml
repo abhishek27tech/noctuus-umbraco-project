@@ -1,0 +1,49 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.Contact>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@{
+    Layout = "Shared/_Layout.cshtml";
+    var email = Model.Value<string>("contactEmail");
+    var whatsapp = Model.Value<string>("whatsappNumber")
+        ?? Model.Root().ChildrenOfType("siteSettings").FirstOrDefault()?.Value<string>("primaryWhatsappNumber");
+    var waText = System.Net.WebUtility.UrlEncode("Hi, I'd like to get in touch with NOCTUUS");
+    var waLink = $"https://wa.me/{whatsapp}?text={waText}";
+}
+
+<section class="contact-page">
+    <h1>Contact Us</h1>
+
+    <div class="contact-intro">
+        @Html.Raw(Model.Value("contactFormIntro"))
+    </div>
+
+    <div class="contact-details">
+        @if (!string.IsNullOrEmpty(email))
+        {
+            <p>Email: <a href="mailto:@email">@email</a></p>
+        }
+
+        @if (!string.IsNullOrEmpty(whatsapp))
+        {
+            <p>
+                WhatsApp: <a href="@waLink" target="_blank" rel="noopener">
+                    Chat with us
+                </a>
+            </p>
+        }
+    </div>
+
+    <!-- Contact Form -->
+    <form method="post" action="#">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" required />
+        
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required />
+        
+        <label for="message">Message:</label>
+        <textarea id="message" name="message" required></textarea>
+        
+        <button type="submit">Send Message</button>
+    </form>
+</section>

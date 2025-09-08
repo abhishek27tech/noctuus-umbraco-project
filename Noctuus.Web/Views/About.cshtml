@@ -1,0 +1,60 @@
+﻿@using Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<ContentModels.About>
+@using ContentModels = Umbraco.Cms.Web.Common.PublishedModels;
+@{
+    Layout = "Shared/_Layout.cshtml";
+}
+
+@* --- Philosophy Banner Section --- *@
+@* This combines the banner image and the philosophy text into one component *@
+@if (Model.BannerImage != null)
+{
+    // Using inline style for the background image is a common and easy way to handle CMS-driven backgrounds.
+    <section class="about-banner" style="background-image: url('@Model.BannerImage.Url()')">
+        <div class="banner-overlay"></div> @* An overlay for text readability *@
+        <div class="banner-content">
+            @if (!string.IsNullOrWhiteSpace(Model.PhilosophyBannerText))
+            {
+                <h2>@Model.PhilosophyBannerText</h2>
+            }
+        </div>
+    </section>
+}
+
+@* --- Main About Page Content --- *@
+<main class="about-page-content">
+    @* --- Brand Story Section --- *@
+    @if (Model.BrandStory != null && !string.IsNullOrWhiteSpace(Model.BrandStory.ToString()))
+    {
+        <section class="brand-story-section">
+            <h1 class="page-title">Our Story</h1>
+            <div class="story-content">
+                @Model.BrandStory
+            </div>
+        </section>
+    }
+
+    @* --- Mission Statement Section --- *@
+    @if (!string.IsNullOrWhiteSpace(Model.MissionStatement))
+    {
+        <section class="mission-statement-section">
+            <blockquote class="mission-quote">
+                "@Model.MissionStatement"
+                <cite>— NOCTUUS</cite>
+            </blockquote>
+        </section>
+    }
+
+    @* --- Inspiration Section --- *@
+    @if (Model.Inspiration != null && !string.IsNullOrWhiteSpace(Model.Inspiration.ToString()))
+    {
+        <section class="inspiration-section">
+            <h2>Our Inspiration</h2>
+            <div class="inspiration-content">
+                @Model.Inspiration
+            </div>
+        </section>
+    }
+</main>
+
+
